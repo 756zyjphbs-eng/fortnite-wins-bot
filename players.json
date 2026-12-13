@@ -1,7 +1,8 @@
 [
-  { "naam": "Maaryor", "epic": "Maaryor", "platform": "epic" },
-  { "naam": "Justanoek", "epic": "Justanoek", "platform": "epic" },
-  { "naam": "Mellvdm", "epic": "Mellvdm", "platform": "epic" },
-  { "naam": "Lien_vV", "epic": "Lien_vV", "platform": "epic" },
-  { "naam": "Frezzy074", "epic": "Frezzy074", "platform": "epic" }
+  {"naam": "Maaryor", "epic": "Maaryor", "platform": "epic"},
+  {"naam": "Justanoek", "epic": "Justanoek", "platform": "epic"},
+  {"naam": "Mellvdm", "epic": "Mellvdm", "platform": "epic"},
+  {"naam": "Lien_vV", "epic": "Lien_vV", "platform": "epic"},
+  {"naam": "Frezzy074", "epic": "Frezzy074", "platform": "epic"},
+  {"naam": "Vegakippetje", "epic": "Vegakippetje", "platform": "epic"}
 ]
