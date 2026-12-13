@@ -204,12 +204,21 @@ def wissel_weekrol(token, state, nieuwe_id):
 # ---------------------------------------------------------------- tekst-hulpjes
 
 def ranking_lines(rows, unit_one, unit_many):
-    """rows: lijst van (naam, aantal), al gesorteerd."""
-    lines = []
+    """rows: lijst van (naam, aantal), al gesorteerd.
+    Gelijke stand = gedeelde plek (1, 1, 3 ...). Wie op 0 staat komt samen op één regel."""
+    lines, nul = [], []
+    plek, vorige = 0, None
     for i, (name, n) in enumerate(rows[:TOP_N]):
-        prefix = MEDALS[i] if i < 3 else f"`{i + 1}.`"
+        if n <= 0:
+            nul.append(name)
+            continue
+        if n != vorige:
+            plek, vorige = i + 1, n
+        prefix = MEDALS[plek - 1] if plek <= 3 else f"`{plek}.`"
         unit = unit_one if n == 1 else unit_many
         lines.append(f"{prefix} **{name}** — {n} {unit}")
+    if nul:
+        lines.append(f"_Nog geen {unit_many}: {opsomming(nul)}_")
     return "\n".join(lines) if lines else "_Nog niemand op het bord._"
 
 
@@ -443,15 +452,14 @@ def run(state, players, api_key, webhook, dry_run, now_nl, bot_token=""):
             ),
             "color": COLOR_GOLD,
         },
-        {"title": "📅 Wins deze week", "description": ranking_lines(week_rows, "win", "wins"), "color": COLOR_PURPLE},
-        {"title": "⚔️ Eliminaties deze week", "description": ranking_lines(kill_rows, "eliminatie", "eliminaties"), "color": COLOR_PURPLE},
-        {"title": "📜 Records", "description": records_tekst(records), "color": COLOR_PURPLE},
         {
             "title": season_title,
             "description": season_intro + ranking_lines(season_rows, "win", "wins"),
-            "color": COLOR_PURPLE,
-            "footer": {"text": f"Bijgewerkt om {now_nl.strftime('%H:%M')} op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"},
+            "color": COLOR_GOLD,
         },
+        {"title": "📅 Wins deze week", "description": ranking_lines(week_rows, "win", "wins"), "color": COLOR_PURPLE},
+        {"title": "⚔️ Eliminaties deze week", "description": ranking_lines(kill_rows, "eliminatie", "eliminaties"), "color": COLOR_PURPLE},
+        {"title": "📜 Records", "description": records_tekst(records), "color": COLOR_PURPLE},
     ]
     if problems:
         board.append({
@@ -461,6 +469,7 @@ def run(state, players, api_key, webhook, dry_run, now_nl, bot_token=""):
               "je stats/ranglijst op openbaar._",
             "color": COLOR_RED,
         })
+    board[-1]["footer"] = {"text": f"Bijgewerkt om {now_nl.strftime('%H:%M')} op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"}
     board_payload = {"username": USERNAME, "embeds": board}
 
     # alle spelers mislukt = storing (bijv. API-key verlopen of API plat)
