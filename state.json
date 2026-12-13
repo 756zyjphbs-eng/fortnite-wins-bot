@@ -53,6 +53,15 @@
       "naam": "Vegakippetje",
       "week_base_kills": 19389,
       "kills": 19389
+    },
+    "tygohub": {
+      "lifetime": 262,
+      "season": 0,
+      "kills": 9584,
+      "week_start": "2026-12-07",
+      "week_base": 262,
+      "week_base_kills": 9584,
+      "naam": "Tygohub"
     }
   },
   "leaderboard_bericht_id": "1581712210969759858",
