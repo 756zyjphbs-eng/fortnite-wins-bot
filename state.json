@@ -1,22 +1,22 @@
 {
   "players": {
     "maaryor": {
-      "lifetime": 11,
+      "lifetime": 12,
       "week_start": "2026-12-07",
       "week_base": 9,
-      "season": 3,
+      "season": 4,
       "naam": "Maaryor",
       "week_base_kills": 201,
-      "kills": 250
+      "kills": 256
     },
     "justanoek": {
-      "lifetime": 647,
+      "lifetime": 648,
       "week_start": "2026-12-07",
       "week_base": 646,
-      "season": 8,
+      "season": 9,
       "naam": "Justanoek",
       "week_base_kills": 9106,
-      "kills": 9138
+      "kills": 9140
     },
     "mellvdm": {
       "lifetime": 12,
@@ -28,13 +28,13 @@
       "kills": 223
     },
     "lien_vv": {
-      "lifetime": 575,
+      "lifetime": 576,
       "week_start": "2026-12-07",
       "week_base": 574,
-      "season": 11,
+      "season": 12,
       "naam": "Lien_vV",
       "week_base_kills": 7740,
-      "kills": 7816
+      "kills": 7825
     },
     "frezzy074": {
       "lifetime": 37,
@@ -62,6 +62,15 @@
       "week_base": 262,
       "week_base_kills": 9584,
       "naam": "Tygohub"
+    },
+    "etiennemoreno": {
+      "lifetime": 29,
+      "season": 4,
+      "kills": 532,
+      "week_start": "2026-12-07",
+      "week_base": 29,
+      "week_base_kills": 532,
+      "naam": "EtienneMoreno"
     }
   },
   "leaderboard_bericht_id": "1581712210969759858",
