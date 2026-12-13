@@ -1,17 +1,48 @@
 # 🏆 Fortnite Wins Bot – VVA Gaming Squad
 
-Elke ochtend (rond 09:00) post deze bot in **#🏆・fortnite-wins**:
+Deze bot post in **#🏆・fortnite-wins**:
 
-- 🎉 wie er sinds gisteren een **Victory Royale** heeft gehaald
-- 📅 het **leaderboard van deze week** (op maandag ook de eindstand + speler van de week 👑)
-- 🌍 het **leaderboard van dit seizoen**
+- 🎉 **elk uur**: wie er een **Victory Royale** heeft gehaald (alleen als er nieuwe wins zijn)
+- 📅 **elke ochtend om 9 uur**: het leaderboard van deze week en dit seizoen
+  (op maandag ook de eindstand + speler van de week 👑)
 
 Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te hebben.
 
 ---
 
-## Spelers toevoegen
-Open `players.json` → potloodje ✏️ → voeg een regel toe:
+## Eenmalig instellen (± 15 minuten)
+
+### 1. Gratis API-key van Fortnite-API
+1. Ga naar **https://dash.fortnite-api.com** en log in (kan met Discord).
+2. Open **Account** en kopieer je **API key** (een lange code met streepjes).
+
+### 2. Webhook in Discord
+1. Ga in Discord naar **#🏆・fortnite-wins** → tandwiel **Kanaal bewerken**.
+2. **Integraties → Webhooks → Nieuwe webhook**.
+3. Noem hem `Fortnite Wins` en klik op **Webhook-URL kopiëren**.
+
+> ⚠️ Deel deze URL met niemand: iedereen met de URL kan in het kanaal posten.
+
+### 3. GitHub-repository
+1. Maak een gratis account op **github.com** (als je dat nog niet hebt).
+2. Klik **New repository**, naam bijv. `fortnite-wins-bot`, kies **Private** → **Create**.
+3. Klik **uploading an existing file** en sleep `fortnite_wins.py`, `players.json` en `README.md` erin → **Commit changes**.
+4. De workflow (verborgen map) voeg je zo toe:
+   **Add file → Create new file**, typ als naam precies
+   `.github/workflows/daily.yml`
+   en plak de inhoud van het bestand `daily.yml` → **Commit changes**.
+
+### 4. Geheime codes toevoegen
+In je repository: **Settings → Secrets and variables → Actions → New repository secret**.
+Maak er twee:
+
+| Name | Secret |
+|---|---|
+| `FORTNITE_API_KEY` | je key uit stap 1 |
+| `DISCORD_WEBHOOK_URL` | je webhook-URL uit stap 2 |
+
+### 5. Spelers invullen
+Open `players.json` in GitHub → potloodje ✏️ → vul de spelers in:
 
 ```json
 [
@@ -22,15 +53,21 @@ Open `players.json` → potloodje ✏️ → voeg een regel toe:
 
 - `naam` = hoe de naam in Discord verschijnt
 - `epic` = de Epic-weergavenaam (precies zoals in Fortnite)
-- `platform` = `epic` (standaard), of `psn` / `xbl`
+- `platform` = `epic` (standaard), of `psn` / `xbl` als iemand alleen een PlayStation- of Xbox-naam heeft
 
 Let op de komma's tussen spelers, en géén komma na de laatste.
 
-## Handmatig draaien
-**Actions → Fortnite wins (dagelijks) → Run workflow**.
+### 6. Testen
+Ga naar **Actions → Fortnite wins (dagelijks) → Run workflow**.
+Binnen een minuut staat het startbericht in Discord. Vanaf nu gaat het elke ochtend vanzelf.
+
+---
 
 ## Goed om te weten
-- **Stats op privé?** Dan kan de bot ze niet zien. Die speler moet in Fortnite bij *Instellingen → Account en privacy* zijn stats op openbaar zetten.
-- Geheimen staan in **Settings → Secrets and variables → Actions**: `FORTNITE_API_KEY` en `DISCORD_WEBHOOK_URL`.
-- **Tijdstip**: `cron: "13 8 * * *"` in `daily.yml` (UTC: 09:13 winter, 10:13 zomer).
-- `state.json` maakt de bot zelf aan; niet aankomen.
+
+- **Stats op privé?** Dan kan de bot ze niet zien. Die speler moet in Fortnite bij
+  *Instellingen → Account en privacy* zijn stats op openbaar zetten. De bot meldt het als het misgaat.
+- **Nieuwe speler toevoegen** = alleen `players.json` aanpassen. Zijn wins tellen vanaf de volgende dag.
+- **Tijdstip** veranderen: pas in `daily.yml` de regel `cron: "13 8 * * *"` aan (tijd is UTC: 8 = 09:00 in de winter, 10:00 in de zomer).
+  GitHub start een schema soms wat later dan gepland.
+- `state.json` maakt de bot zelf aan. Daarin onthoudt hij de stand; niet aankomen.

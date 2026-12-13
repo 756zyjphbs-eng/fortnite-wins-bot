@@ -1,10 +1,12 @@
 """
 Fortnite Wins Bot voor VVA Gaming Squad
 ---------------------------------------
-Draait 1x per dag (via GitHub Actions), haalt de Fortnite-stats op van alle
+Draait elk uur (via GitHub Actions), haalt de Fortnite-stats op van alle
 spelers in players.json en post in Discord:
-  - wie er sinds de vorige keer een Victory Royale heeft gehaald
-  - een leaderboard van deze week en van dit seizoen
+  - elk uur: wie er sinds de vorige check een Victory Royale heeft gehaald
+    (alleen als er nieuwe wins zijn)
+  - 1x per dag (vanaf LEADERBOARD_HOUR): leaderboard van deze week en dit seizoen,
+    op maandag ook de eindstand van vorige week
 
 Nodig (als GitHub Secrets):
   FORTNITE_API_KEY     -> gratis key van https://fortnite-api.com
@@ -29,6 +31,7 @@ TOP_N = 10
 MEDALS = ["🥇", "🥈", "🥉"]
 COLOR_GOLD = 0xF5B700
 COLOR_PURPLE = 0x9B59B6
+LEADERBOARD_HOUR = 9   # vanaf dit uur (NL-tijd) komt het dagelijkse leaderboard
 
 
 # ---------------------------------------------------------------- bestanden
@@ -112,6 +115,7 @@ def main():
     api_key = os.environ.get("FORTNITE_API_KEY", "").strip()
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     dry_run = os.environ.get("DRY_RUN") == "1"
+    force_board = os.environ.get("FORCE_LEADERBOARD") == "1"
     if not api_key or (not webhook and not dry_run):
         sys.exit("FORTNITE_API_KEY en/of DISCORD_WEBHOOK_URL ontbreekt.")
 
@@ -169,35 +173,40 @@ def main():
     new_wins.sort(key=lambda r: (-r[1], r[0].lower()))
     last_week_rows.sort(key=lambda r: (-r[1], r[0].lower()))
 
+    # eindstand vorige week bewaren tot het dagelijkse leaderboard
+    if last_week_rows:
+        state["vorige_week"] = last_week_rows
+    last_week_rows = state.get("vorige_week") or []
+
+    post_board = first_run or force_board or (
+        state.get("laatste_leaderboard") != today.isoformat()
+        and now_nl.hour >= LEADERBOARD_HOUR
+    )
+
     # ---------- bericht opbouwen
     embeds = []
     if first_run:
         embeds.append({
             "title": "🏆 Fortnite Wins Bot is gestart!",
             "description": (
-                "Vanaf nu zet ik elke ochtend hier neer wie er een **Victory Royale** "
-                "heeft gehaald, plus het leaderboard van de week en het seizoen."
+                "Vanaf nu meld ik hier binnen een uur wie er een **Victory Royale** "
+                "heeft gehaald, en elke ochtend om 9 uur komt het leaderboard "
+                "van de week en het seizoen."
             ),
             "color": COLOR_GOLD,
         })
     elif new_wins:
         lines = [
-            f"🎉 **{n}** heeft {k} Victory Royale{'s' if k > 1 else ''} gehaald!"
+            f"🎉 **{n}** heeft {'een' if k == 1 else k} Victory Royale{'s' if k > 1 else ''} gehaald!"
             for n, k in new_wins
         ]
         embeds.append({
-            "title": "🏆 Nieuwe Victory Royales!",
+            "title": "🏆 Victory Royale!",
             "description": "\n".join(lines),
             "color": COLOR_GOLD,
         })
-    else:
-        embeds.append({
-            "title": "🏆 Nieuwe Victory Royales",
-            "description": "Gisteren geen nieuwe wins… vanavond dan? 👀",
-            "color": COLOR_GOLD,
-        })
 
-    if last_week_rows and any(n > 0 for _, n in last_week_rows):
+    if post_board and last_week_rows and any(n > 0 for _, n in last_week_rows):
         winner, top = last_week_rows[0]
         embeds.append({
             "title": "👑 Eindstand vorige week",
@@ -206,19 +215,21 @@ def main():
             "color": COLOR_GOLD,
         })
 
-    embeds.append({
-        "title": "📅 Leaderboard deze week",
-        "description": ranking_lines(week_rows, "win", "wins"),
-        "color": COLOR_PURPLE,
-    })
-    embeds.append({
-        "title": "🌍 Leaderboard dit seizoen",
-        "description": ranking_lines(season_rows, "win", "wins"),
-        "color": COLOR_PURPLE,
-        "footer": {"text": f"Bijgewerkt op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"},
-    })
+    if post_board:
+        embeds.append({
+            "title": "📅 Leaderboard deze week",
+            "description": ranking_lines(week_rows, "win", "wins"),
+            "color": COLOR_PURPLE,
+        })
+        embeds.append({
+            "title": "🌍 Leaderboard dit seizoen",
+            "description": ranking_lines(season_rows, "win", "wins"),
+            "color": COLOR_PURPLE,
+            "footer": {"text": f"Bijgewerkt op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"},
+        })
 
-    if problems:
+    # problemen alleen bij het dagelijkse leaderboard melden (anders elk uur spam)
+    if problems and post_board:
         embeds.append({
             "title": "⚠️ Kon niet ophalen",
             "description": "\n".join(f"• **{n}**: {m}" for n, m in problems)
@@ -227,15 +238,19 @@ def main():
             "color": 0xE74C3C,
         })
 
-    payload = {"username": "Fortnite Wins", "embeds": embeds[:10]}
-
-    if dry_run:
-        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    if embeds:
+        payload = {"username": "Fortnite Wins", "embeds": embeds[:10]}
+        if dry_run:
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+        else:
+            post_discord(webhook, payload)
+            print("Bericht gepost in Discord.")
     else:
-        post_discord(webhook, payload)
-        print("Bericht gepost in Discord.")
+        print("Geen nieuwe wins, niets gepost.")
 
-    state["laatste_run"] = now_nl.isoformat(timespec="minutes")
+    if post_board:
+        state["laatste_leaderboard"] = today.isoformat()
+        state.pop("vorige_week", None)
     save_json(STATE_FILE, state)
 
 
