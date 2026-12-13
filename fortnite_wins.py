@@ -7,6 +7,7 @@ spelers in players.json en post in Discord:
     (alleen als er nieuwe wins zijn)
   - een LIVE leaderboard (week + seizoen): 1 bericht dat elke run wordt bijgewerkt
   - op maandag: apart bericht met de eindstand en speler van vorige week
+  - opruimen: winmeldingen verdwijnen na middernacht, de weekeindstand na 7 dagen
 
 Nodig (als GitHub Secrets):
   FORTNITE_API_KEY     -> gratis key van https://fortnite-api.com
@@ -99,6 +100,21 @@ def post_discord(webhook_url, payload):
     sep = "&" if "?" in webhook_url else "?"
     msg = discord_request(f"{webhook_url}{sep}wait=true", payload, "POST")
     return msg.get("id")
+
+
+def delete_discord(webhook_url, message_id):
+    """Verwijder een eigen bericht. Al weg (404) telt ook als gelukt."""
+    base = webhook_url.split("?")[0]
+    req = urllib.request.Request(
+        f"{base}/messages/{message_id}",
+        headers={"User-Agent": "VVA-Fortnite-Wins-Bot"},
+        method="DELETE",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20):
+            return True
+    except urllib.error.HTTPError as e:
+        return e.code == 404
 
 
 def edit_discord(webhook_url, message_id, payload):
@@ -197,28 +213,49 @@ def main():
             return "dry-run"
         return post_discord(webhook, payload)
 
+    # ---------- 0) opruimen: winmeldingen van eerdere dagen, weekeindstand na 7 dagen
+    berichten = state.get("berichten", [])
+    bewaren = []
+    for b in berichten:
+        datum = datetime.strptime(b["datum"], "%Y-%m-%d").date()
+        te_oud = (b["soort"] == "win" and datum < today) or \
+                 (b["soort"] == "week" and (today - datum).days >= 7)
+        if te_oud and not dry_run:
+            if delete_discord(webhook, b["id"]):
+                print(f"Oud bericht verwijderd ({b['soort']}, {b['datum']}).")
+                continue
+        if te_oud and dry_run:
+            print(f"[dry-run] zou verwijderen: {b}")
+            continue
+        bewaren.append(b)
+    berichten = bewaren
+
     # ---------- 1) nieuwe wins: los bericht
     if new_wins and not first_run:
         lines = [
             f"🎉 **{n}** heeft {'een' if k == 1 else k} Victory Royale{'s' if k > 1 else ''} gehaald!"
             for n, k in new_wins
         ]
-        send({"username": "Fortnite Wins", "embeds": [{
+        mid = send({"username": "Fortnite Wins", "embeds": [{
             "title": "🏆 Victory Royale!",
             "description": "\n".join(lines),
             "color": COLOR_GOLD,
         }]})
+        if mid:
+            berichten.append({"id": mid, "soort": "win", "datum": today.isoformat()})
         print("Winmelding gepost.")
 
     # ---------- 2) maandag: eindstand vorige week (eenmalig)
     if last_week_rows and any(n > 0 for _, n in last_week_rows):
         winner, top = last_week_rows[0]
-        send({"username": "Fortnite Wins", "embeds": [{
+        mid = send({"username": "Fortnite Wins", "embeds": [{
             "title": "👑 Eindstand vorige week",
             "description": f"Speler van de week: **{winner}** met {top} win{'s' if top != 1 else ''}! 🎉\n\n"
             + ranking_lines(last_week_rows, "win", "wins"),
             "color": COLOR_GOLD,
         }]})
+        if mid:
+            berichten.append({"id": mid, "soort": "week", "datum": today.isoformat()})
         print("Weekeindstand gepost.")
 
     # ---------- 3) live leaderboard: 1 bericht dat steeds wordt bijgewerkt
@@ -262,6 +299,7 @@ def main():
         state["leaderboard_bericht_id"] = post_discord(webhook, board_payload)
         print("Nieuw live leaderboard gepost.")
 
+    state["berichten"] = berichten
     state.pop("laatste_leaderboard", None)
     state.pop("vorige_week", None)
     save_json(STATE_FILE, state)

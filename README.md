@@ -5,6 +5,7 @@ Deze bot post in **#🏆・fortnite-wins**:
 - 🎉 **elke 5 minuten**: wie er een **Victory Royale** heeft gehaald (alleen als er nieuwe wins zijn)
 - 📊 **live leaderboard**: één bericht met de stand van deze week en dit seizoen, elke 5 minuten bijgewerkt
 - 👑 **op maandag**: de eindstand + speler van de week
+- 🧹 **opruimen**: winmeldingen verdwijnen na middernacht, de weekeindstand na 7 dagen (het leaderboard blijft altijd staan)
 
 Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te hebben.
 
