@@ -1,7 +1,7 @@
 """
 Fortnite Wins Bot voor VVA Gaming Squad
 ---------------------------------------
-Draait elke 5 minuten (via GitHub Actions), haalt de Fortnite-stats op van alle
+Draait elk kwartier (via GitHub Actions), haalt de Fortnite-stats op van alle
 spelers in players.json en post in Discord:
   - nieuwe Victory Royales (squad-wins in 1 bericht, winnaars worden getagd)
   - mijlpalen (5e, 10e, 25e ... win van het seizoen)
@@ -336,8 +336,9 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
         {
             "title": "🏆 Live leaderboard",
             "description": (
-                "Dit bericht wordt elke paar minuten automatisch bijgewerkt.\n"
-                "Een **Victory Royale** gehaald? Dan verschijnt er binnen een paar minuten een melding hieronder 🎉"
+                "Dit bericht wordt elk kwartier automatisch bijgewerkt.\n"
+                "Een **Victory Royale** gehaald? Wins verschijnen meestal binnen een uur, "
+                "zodra Epic de stats bijwerkt 🎉"
             ),
             "color": COLOR_GOLD,
         },

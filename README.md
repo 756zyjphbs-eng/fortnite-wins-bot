@@ -2,12 +2,12 @@
 
 Deze bot post in **#🏆・fortnite-wins**:
 
-- 🎉 **Victory Royales** binnen een paar minuten na de stats-update (squad-wins in één bericht, winnaars worden getagd)
+- 🎉 **Victory Royales** meestal binnen een uur (zodra Epic de stats bijwerkt) (squad-wins in één bericht, winnaars worden getagd)
 - 🎊 **mijlpalen**: 5e, 10e, 25e, 50e … win van het seizoen
-- 📊 **live leaderboard**: wins deze week, eliminaties deze week en wins dit seizoen, elke 5 minuten bijgewerkt
+- 📊 **live leaderboard**: wins deze week, eliminaties deze week en wins dit seizoen, elk kwartier bijgewerkt
 - 👑 **op maandag**: de eindstand + speler van de week
 - 🧹 **opruimen**: win- en mijlpaalmeldingen verdwijnen na middernacht, de weekeindstand na 7 dagen
-- ⚠️ **storingsmelding** in het modkanaal als de stats ~15 minuten niet op te halen zijn
+- ⚠️ **storingsmelding** in het modkanaal als de stats 3 checks op rij (~45 min) niet op te halen zijn
 
 Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te hebben.
 
@@ -72,7 +72,7 @@ Binnen een minuut staat het startbericht in Discord. Vanaf nu gaat het elke ocht
 - **Stats op privé?** Dan kan de bot ze niet zien. Die speler moet in Fortnite bij
   *Instellingen → Account en privacy* zijn stats op openbaar zetten. De bot meldt het als het misgaat.
 - **Nieuwe speler toevoegen** = alleen `players.json` aanpassen. Zijn wins tellen vanaf de volgende dag.
-- **Hoe het draait**: één sessie van ~5,5 uur die elke 5 minuten checkt en zichzelf daarna opnieuw start. Stoppen: Actions → Fortnite wins → ··· → *Disable workflow* (of de lopende run annuleren).
+- **Hoe het draait**: één sessie van ~5,5 uur die elk kwartier checkt en zichzelf daarna opnieuw start. Stoppen: Actions → Fortnite wins → ··· → *Disable workflow* (of de lopende run annuleren).
 - Het ID van het live-leaderboardbericht staat in `state.json`. Verwijder je dat bericht, dan post de bot vanzelf een nieuw.
 - De repository is **openbaar** (dan zijn GitHub Actions onbeperkt gratis). De geheime codes blijven geheim.
 - `state.json` maakt de bot zelf aan. Daarin onthoudt hij de stand; niet aankomen.
