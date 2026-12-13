@@ -2,10 +2,10 @@ name: Fortnite wins
 
 on:
   schedule:
-    # Elk uur op :13. Nieuwe wins worden direct gepost,
+    # Elke 5 minuten (het minimum bij GitHub). Nieuwe wins worden direct gepost,
     # het leaderboard 1x per dag vanaf 09:00 (NL-tijd).
-    # GitHub kan een schema soms wat later starten.
-    - cron: "13 * * * *"
+    # Bij drukte start GitHub een run soms wat later of slaat er een over.
+    - cron: "*/5 * * * *"
   workflow_dispatch: {}   # knop "Run workflow" om handmatig te testen
 
 permissions:
