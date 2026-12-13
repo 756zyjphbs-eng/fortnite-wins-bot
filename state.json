@@ -1,13 +1,13 @@
 {
   "players": {
     "maaryor": {
-      "lifetime": 10,
+      "lifetime": 11,
       "week_start": "2026-12-07",
       "week_base": 9,
-      "season": 2,
+      "season": 3,
       "naam": "Maaryor",
       "week_base_kills": 201,
-      "kills": 243
+      "kills": 247
     },
     "justanoek": {
       "lifetime": 647,
@@ -73,5 +73,7 @@
     }
   ],
   "storing_teller": 0,
-  "storing_gemeld": false
+  "storing_gemeld": false,
+  "eerste_week": "2026-12-07",
+  "records": {}
 }
