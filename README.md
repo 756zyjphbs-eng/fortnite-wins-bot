@@ -2,10 +2,12 @@
 
 Deze bot post in **#🏆・fortnite-wins**:
 
-- 🎉 **elke 5 minuten**: wie er een **Victory Royale** heeft gehaald (alleen als er nieuwe wins zijn)
-- 📊 **live leaderboard**: één bericht met de stand van deze week en dit seizoen, elke 5 minuten bijgewerkt
+- 🎉 **Victory Royales** binnen een paar minuten na de stats-update (squad-wins in één bericht, winnaars worden getagd)
+- 🎊 **mijlpalen**: 5e, 10e, 25e, 50e … win van het seizoen
+- 📊 **live leaderboard**: wins deze week, eliminaties deze week en wins dit seizoen, elke 5 minuten bijgewerkt
 - 👑 **op maandag**: de eindstand + speler van de week
-- 🧹 **opruimen**: winmeldingen verdwijnen na middernacht, de weekeindstand na 7 dagen (het leaderboard blijft altijd staan)
+- 🧹 **opruimen**: win- en mijlpaalmeldingen verdwijnen na middernacht, de weekeindstand na 7 dagen
+- ⚠️ **storingsmelding** in het modkanaal als de stats ~15 minuten niet op te halen zijn
 
 Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te hebben.
 
@@ -52,7 +54,8 @@ Open `players.json` in GitHub → potloodje ✏️ → vul de spelers in:
 ]
 ```
 
-- `naam` = hoe de naam in Discord verschijnt
+- `naam` = hoe de naam in het leaderboard verschijnt
+- `discord_id` = (optioneel) Discord-gebruikers-ID, dan wordt de speler getagd bij een win
 - `epic` = de Epic-weergavenaam (precies zoals in Fortnite)
 - `platform` = `epic` (standaard), of `psn` / `xbl` als iemand alleen een PlayStation- of Xbox-naam heeft
 
@@ -69,7 +72,7 @@ Binnen een minuut staat het startbericht in Discord. Vanaf nu gaat het elke ocht
 - **Stats op privé?** Dan kan de bot ze niet zien. Die speler moet in Fortnite bij
   *Instellingen → Account en privacy* zijn stats op openbaar zetten. De bot meldt het als het misgaat.
 - **Nieuwe speler toevoegen** = alleen `players.json` aanpassen. Zijn wins tellen vanaf de volgende dag.
-- **Hoe vaak**: `cron: "*/5 * * * *"` in `daily.yml` = elke 5 minuten (minimum bij GitHub; bij drukte soms wat later).
+- **Hoe het draait**: één sessie van ~5,5 uur die elke 5 minuten checkt en zichzelf daarna opnieuw start. Stoppen: Actions → Fortnite wins → ··· → *Disable workflow* (of de lopende run annuleren).
 - Het ID van het live-leaderboardbericht staat in `state.json`. Verwijder je dat bericht, dan post de bot vanzelf een nieuw.
 - De repository is **openbaar** (dan zijn GitHub Actions onbeperkt gratis). De geheime codes blijven geheim.
 - `state.json` maakt de bot zelf aan. Daarin onthoudt hij de stand; niet aankomen.
