@@ -5,42 +5,54 @@
       "week_start": "2026-12-07",
       "week_base": 9,
       "season": 2,
-      "naam": "Maaryor"
+      "naam": "Maaryor",
+      "week_base_kills": 201,
+      "kills": 201
     },
     "justanoek": {
       "lifetime": 647,
       "week_start": "2026-12-07",
       "week_base": 646,
       "season": 8,
-      "naam": "Justanoek"
+      "naam": "Justanoek",
+      "week_base_kills": 9106,
+      "kills": 9106
     },
     "mellvdm": {
       "lifetime": 12,
       "week_start": "2026-12-07",
       "week_base": 12,
       "season": 7,
-      "naam": "Mellvdm"
+      "naam": "Mellvdm",
+      "week_base_kills": 196,
+      "kills": 196
     },
     "lien_vv": {
       "lifetime": 574,
       "week_start": "2026-12-07",
       "week_base": 574,
       "season": 10,
-      "naam": "Lien_vV"
+      "naam": "Lien_vV",
+      "week_base_kills": 7740,
+      "kills": 7740
     },
     "frezzy074": {
       "lifetime": 37,
       "week_start": "2026-12-07",
       "week_base": 37,
       "season": 6,
-      "naam": "Frezzy074"
+      "naam": "Frezzy074",
+      "week_base_kills": 867,
+      "kills": 867
     },
     "vegakippetje": {
       "lifetime": 314,
       "week_start": "2026-12-07",
       "week_base": 314,
       "season": 3,
-      "naam": "Vegakippetje"
+      "naam": "Vegakippetje",
+      "week_base_kills": 19389,
+      "kills": 19389
     }
   },
   "leaderboard_bericht_id": "1581712210969759858",
@@ -50,5 +62,7 @@
       "soort": "win",
       "datum": "2026-12-13"
     }
-  ]
+  ],
+  "storing_teller": 0,
+  "storing_gemeld": false
 }
