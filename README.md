@@ -2,7 +2,7 @@
 
 Deze bot post in **#🏆・fortnite-wins**:
 
-- 🎉 **elk uur**: wie er een **Victory Royale** heeft gehaald (alleen als er nieuwe wins zijn)
+- 🎉 **elke 5 minuten**: wie er een **Victory Royale** heeft gehaald (alleen als er nieuwe wins zijn)
 - 📅 **elke ochtend om 9 uur**: het leaderboard van deze week en dit seizoen
   (op maandag ook de eindstand + speler van de week 👑)
 
@@ -68,6 +68,7 @@ Binnen een minuut staat het startbericht in Discord. Vanaf nu gaat het elke ocht
 - **Stats op privé?** Dan kan de bot ze niet zien. Die speler moet in Fortnite bij
   *Instellingen → Account en privacy* zijn stats op openbaar zetten. De bot meldt het als het misgaat.
 - **Nieuwe speler toevoegen** = alleen `players.json` aanpassen. Zijn wins tellen vanaf de volgende dag.
-- **Tijdstip** veranderen: pas in `daily.yml` de regel `cron: "13 8 * * *"` aan (tijd is UTC: 8 = 09:00 in de winter, 10:00 in de zomer).
-  GitHub start een schema soms wat later dan gepland.
+- **Hoe vaak**: `cron: "*/5 * * * *"` in `daily.yml` = elke 5 minuten (minimum bij GitHub; bij drukte soms wat later).
+- **Leaderboard-tijd**: `LEADERBOARD_HOUR = 9` in `fortnite_wins.py`.
+- De repository is **openbaar** (dan zijn GitHub Actions onbeperkt gratis). De geheime codes blijven geheim.
 - `state.json` maakt de bot zelf aan. Daarin onthoudt hij de stand; niet aankomen.
