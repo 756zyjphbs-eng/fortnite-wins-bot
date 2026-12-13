@@ -1,10 +1,11 @@
-name: Fortnite wins (dagelijks)
+name: Fortnite wins
 
 on:
   schedule:
-    # Elke dag om 09:13 Nederlandse tijd (08:13 UTC; in de zomertijd 10:13).
-    # GitHub kan een schema soms een paar minuten tot een uur later starten.
-    - cron: "13 8 * * *"
+    # Elk uur op :13. Nieuwe wins worden direct gepost,
+    # het leaderboard 1x per dag vanaf 09:00 (NL-tijd).
+    # GitHub kan een schema soms wat later starten.
+    - cron: "13 * * * *"
   workflow_dispatch: {}   # knop "Run workflow" om handmatig te testen
 
 permissions:
@@ -28,6 +29,8 @@ jobs:
         env:
           FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          # handmatig starten = altijd het leaderboard posten (handig om te testen)
+          FORCE_LEADERBOARD: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python fortnite_wins.py
 
       - name: Stand opslaan
