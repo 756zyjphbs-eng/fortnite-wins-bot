@@ -3,13 +3,11 @@ Fortnite Wins Bot voor VVA Gaming Squad
 ---------------------------------------
 Draait elk kwartier (via GitHub Actions), haalt de Fortnite-stats op van alle
 spelers in players.json en post in Discord:
-  - nieuwe Victory Royales (squad-wins in 1 bericht, winnaars worden getagd)
-  - mijlpalen (5e, 10e, 25e ... win van het seizoen)
+  - mijlpalen: felicitatie (met tag) bij 5, 10, 15 ... wins dit seizoen
   - een LIVE leaderboard (wins deze week, eliminaties deze week, wins dit seizoen):
     1 bericht dat elke run wordt bijgewerkt
   - op maandag: apart bericht met de eindstand en speler van vorige week
-  - opruimen: win- en mijlpaalmeldingen verdwijnen na middernacht,
-    de weekeindstand na 7 dagen
+  - opruimen: mijlpaal- en weekberichten verdwijnen na 7 dagen
   - storingsmelding in een modkanaal als de stats een tijd niet op te halen zijn
 
 Nodig (als GitHub Secrets):
@@ -42,7 +40,7 @@ COLOR_GREEN = 0x2ECC71
 USERNAME = "Fortnite Wins"
 
 # Mijlpalen: aantal wins in het seizoen waarbij een extra felicitatie komt
-MILESTONES = [5, 10, 25, 50, 75, 100, 150, 200, 300, 500]
+MILESTONE_STEP = 5   # felicitatie bij 5, 10, 15, 20 ... wins dit seizoen
 
 # Na zoveel mislukte runs op rij (1 run = ~5 min) komt er een storingsmelding
 ALERT_AFTER_FAILED_RUNS = 3
@@ -229,9 +227,10 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
                 new_wins.append((p, gained))
             old_season = prev.get("season", season)
             if season > old_season:  # (bij een nieuw seizoen daalt het getal: geen mijlpaal)
-                for m in MILESTONES:
-                    if old_season < m <= season:
-                        milestones.append((p, m))
+                m = (old_season // MILESTONE_STEP + 1) * MILESTONE_STEP
+                if m <= season:
+                    # meerdere stappen tegelijk (vertraging)? dan alleen de hoogste vieren
+                    milestones.append((p, (season // MILESTONE_STEP) * MILESTONE_STEP))
         prev.setdefault("week_base_kills", kills)
 
         # nieuwe week? eindstand vorige week bewaren en opnieuw beginnen
@@ -267,8 +266,8 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
     bewaren = []
     for b in state.get("berichten", []):
         datum = datetime.strptime(b["datum"], "%Y-%m-%d").date()
-        te_oud = (b["soort"] in ("win", "mijlpaal") and datum < today) or \
-                 (b["soort"] == "week" and (today - datum).days >= 7)
+        te_oud = (b["soort"] == "win" and datum < today) or \
+                 (b["soort"] in ("week", "mijlpaal") and (today - datum).days >= 7)
         if te_oud:
             if dry_run:
                 print(f"[dry-run] zou verwijderen: {b}")
@@ -279,29 +278,9 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
         bewaren.append(b)
     berichten = bewaren
 
-    # ---------- 1) nieuwe wins (squad-wins samen in 1 bericht, winnaars getagd)
-    if new_wins and not first_run:
-        spelers = [p for p, _ in new_wins]
-        if len(new_wins) > 1 and all(k == 1 for _, k in new_wins):
-            tekst = f"🎉 {opsomming([tag(p) for p in spelers])} wonnen samen een **Victory Royale**!"
-        else:
-            tekst = "\n".join(
-                f"🎉 {tag(p)} heeft {'een' if k == 1 else k} **Victory Royale{'s' if k > 1 else ''}** gehaald!"
-                for p, k in new_wins
-            )
-        ids = pings(spelers)
-        mid = send({
-            "content": " ".join(f"<@{i}>" for i in ids) if ids else None,
-            "allowed_mentions": {"users": ids},
-            "embeds": [{"title": "🏆 Victory Royale!", "description": tekst, "color": COLOR_GOLD}],
-        })
-        if mid:
-            berichten.append({"id": mid, "soort": "win", "datum": today.isoformat()})
-        print("Winmelding gepost.")
-
-    # ---------- 2) mijlpalen
+    # ---------- 1) mijlpalen (5, 10, 15 ... wins dit seizoen)
     if milestones and not first_run:
-        regels = [f"🎊 {tag(p)} heeft de **{m}e win** van dit seizoen binnen!" for p, m in milestones]
+        regels = [f"🎊 {tag(p)} heeft al **{m} Victory Royales** dit seizoen!" for p, m in milestones]
         ids = pings([p for p, _ in milestones])
         mid = send({
             "content": " ".join(f"<@{i}>" for i in ids) if ids else None,
@@ -337,8 +316,8 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
             "title": "🏆 Live leaderboard",
             "description": (
                 "Dit bericht wordt elk kwartier automatisch bijgewerkt.\n"
-                "Een **Victory Royale** gehaald? Wins verschijnen meestal binnen een uur, "
-                "zodra Epic de stats bijwerkt 🎉"
+                "Bij elke 5 wins dit seizoen (5, 10, 15 …) volgt een felicitatie 🎊\n"
+                "_Wins verschijnen meestal binnen een uur, zodra Epic de stats bijwerkt._"
             ),
             "color": COLOR_GOLD,
         },

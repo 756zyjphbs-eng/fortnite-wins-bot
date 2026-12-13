@@ -2,11 +2,10 @@
 
 Deze bot post in **#🏆・fortnite-wins**:
 
-- 🎉 **Victory Royales** meestal binnen een uur (zodra Epic de stats bijwerkt) (squad-wins in één bericht, winnaars worden getagd)
-- 🎊 **mijlpalen**: 5e, 10e, 25e, 50e … win van het seizoen
+- 🎊 **mijlpalen**: felicitatie (met tag) bij 5, 10, 15, 20 … wins dit seizoen
 - 📊 **live leaderboard**: wins deze week, eliminaties deze week en wins dit seizoen, elk kwartier bijgewerkt
 - 👑 **op maandag**: de eindstand + speler van de week
-- 🧹 **opruimen**: win- en mijlpaalmeldingen verdwijnen na middernacht, de weekeindstand na 7 dagen
+- 🧹 **opruimen**: mijlpaal- en weekberichten verdwijnen na 7 dagen (het leaderboard blijft altijd staan)
 - ⚠️ **storingsmelding** in het modkanaal als de stats 3 checks op rij (~45 min) niet op te halen zijn
 
 Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te hebben.
