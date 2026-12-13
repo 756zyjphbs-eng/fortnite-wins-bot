@@ -1,6 +1,7 @@
 name: Fortnite wins
 
-# De bot draait in één lange sessie van ~5,5 uur en checkt daarin elke 5 minuten.
+# De bot draait in één lange sessie van ~5,5 uur en checkt daarin elk kwartier.
+# (Epic werkt stats met 20-60+ min vertraging bij; vaker checken heeft geen zin.)
 # Aan het eind start hij zichzelf opnieuw, zodat hij altijd blijft lopen.
 # Stoppen: ga naar Actions → Fortnite wins → "..." → Disable workflow,
 # of annuleer de lopende run (een geannuleerde run start zichzelf níet opnieuw).
@@ -29,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Elke 5 minuten stats ophalen en posten (± 5,5 uur)
+      - name: Elk kwartier stats ophalen en posten (± 5,5 uur)
         env:
           FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -39,7 +40,7 @@ jobs:
           git config user.email "fortnite-wins-bot@users.noreply.github.com"
           end=$((SECONDS + 330*60))
           while [ $SECONDS -lt $end ]; do
-            # nieuwste spelerslijst en code ophalen (wijzigingen tellen dus binnen 5 min mee)
+            # nieuwste spelerslijst en code ophalen (wijzigingen tellen dus binnen een kwartier mee)
             git pull --rebase -q origin main || git rebase --abort || true
             python fortnite_wins.py || echo "Run gaf een fout, volgende keer opnieuw."
             if ! git diff --quiet -- state.json; then
@@ -47,8 +48,8 @@ jobs:
               git commit -qm "Stand bijgewerkt $(date +'%F %H:%M')"
               git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; } || true
             fi
-            [ $((SECONDS + 300)) -lt $end ] || break
-            sleep 300
+            [ $((SECONDS + 900)) -lt $end ] || break
+            sleep 900
           done
 
       - name: Volgende ronde starten
