@@ -1,0 +1,39 @@
+name: Fortnite wins (dagelijks)
+
+on:
+  schedule:
+    # Elke dag om 09:13 Nederlandse tijd (08:13 UTC; in de zomertijd 10:13).
+    # GitHub kan een schema soms een paar minuten tot een uur later starten.
+    - cron: "13 8 * * *"
+  workflow_dispatch: {}   # knop "Run workflow" om handmatig te testen
+
+permissions:
+  contents: write         # nodig om state.json op te slaan
+
+concurrency:
+  group: fortnite-wins
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stats ophalen en posten
+        env:
+          FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python fortnite_wins.py
+
+      - name: Stand opslaan
+        run: |
+          git config user.name "fortnite-wins-bot"
+          git config user.email "fortnite-wins-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || git commit -m "Stand bijgewerkt $(date +%F)"
+          git push
