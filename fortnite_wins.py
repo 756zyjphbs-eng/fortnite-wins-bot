@@ -91,6 +91,7 @@ def fetch_stats(api_key, epic_name, platform="epic"):
         )
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
+                cache_info = f"cache-control={resp.headers.get('Cache-Control')} age={resp.headers.get('Age')}"
                 data = json.load(resp)
         except urllib.error.HTTPError as e:
             if e.code == 403:
@@ -104,6 +105,10 @@ def fetch_stats(api_key, epic_name, platform="epic"):
         overall = (((data.get("data") or {}).get("stats") or {}).get("all") or {}).get("overall") or {}
         out[f"{window}_wins"] = int(overall.get("wins", 0) or 0)
         out[f"{window}_kills"] = int(overall.get("kills", 0) or 0)
+        if window == "lifetime":
+            # meetgegevens voor de vertraging (staan in het run-logboek)
+            print(f"[meting] {epic_name}: wins={out['lifetime_wins']} kills={out['lifetime_kills']} "
+                  f"matches={overall.get('matches')} lastModified={overall.get('lastModified')} {cache_info}")
         time.sleep(1)  # vriendelijk voor de API
     return out, None
 
