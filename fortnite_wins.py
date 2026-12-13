@@ -6,7 +6,8 @@ spelers in players.json en post in Discord:
   - mijlpalen: felicitatie (met tag) bij 5, 10, 15 ... wins dit seizoen
   - een LIVE leaderboard (wins deze week, eliminaties deze week, wins dit seizoen):
     1 bericht dat elke run wordt bijgewerkt
-  - op maandag: apart bericht met de eindstand en speler van vorige week
+  - op maandag: speler van de week (+ rol "👑 Fortnite speler van de week") en records
+  - einde seizoen: afsluiter met podium en records
   - opruimen: mijlpaal- en weekberichten verdwijnen na 7 dagen
   - storingsmelding in een modkanaal als de stats een tijd niet op te halen zijn
 
@@ -14,6 +15,7 @@ Nodig (als GitHub Secrets):
   FORTNITE_API_KEY       -> gratis key van https://fortnite-api.com
   DISCORD_WEBHOOK_URL    -> webhook van het kanaal #fortnite-wins
   DISCORD_ALERT_WEBHOOK  -> (optioneel) webhook van een modkanaal voor storingen
+  DISCORD_BOT_TOKEN      -> (optioneel) bot-token, alleen om de weekrol te wisselen
 """
 
 import json
@@ -41,6 +43,10 @@ USERNAME = "Fortnite Wins"
 
 # Mijlpalen: aantal wins in het seizoen waarbij een extra felicitatie komt
 MILESTONE_STEP = 5   # felicitatie bij 5, 10, 15, 20 ... wins dit seizoen
+
+# Discord-server en de rol die de speler van de week krijgt (rol wordt op naam gezocht)
+GUILD_ID = "1541859220042022952"
+WEEK_ROLE_MATCH = "speler van de week"
 
 # Na zoveel mislukte runs op rij (1 run = ~5 min) komt er een storingsmelding
 ALERT_AFTER_FAILED_RUNS = 3
@@ -160,6 +166,41 @@ def edit_discord(webhook_url, message_id, payload):
         raise
 
 
+# ---------------------------------------------------------------- Discord-bot (alleen voor de rol)
+
+def bot_request(token, method, path):
+    req = urllib.request.Request(
+        f"https://discord.com/api/v10{path}",
+        headers={"Authorization": f"Bot {token}",
+                 "User-Agent": "DiscordBot (https://github.com, 1.0) VVA-Fortnite-Wins-Bot",
+                 "X-Audit-Log-Reason": "Fortnite speler van de week"},
+        method=method,
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = resp.read()
+        return json.loads(raw) if raw else {}
+
+
+def wissel_weekrol(token, state, nieuwe_id):
+    """Haalt de rol weg bij de vorige winnaar en geeft hem aan de nieuwe."""
+    roles = bot_request(token, "GET", f"/guilds/{GUILD_ID}/roles")
+    rol = next((r for r in roles if WEEK_ROLE_MATCH in r["name"].lower()), None)
+    if not rol:
+        print("Rol 'speler van de week' niet gevonden.")
+        return False
+    oude_id = state.get("weekrol_houder")
+    if oude_id and oude_id != nieuwe_id:
+        try:
+            bot_request(token, "DELETE", f"/guilds/{GUILD_ID}/members/{oude_id}/roles/{rol['id']}")
+        except urllib.error.HTTPError as e:
+            print(f"Rol weghalen mislukt ({e.code}).")
+    if nieuwe_id:
+        bot_request(token, "PUT", f"/guilds/{GUILD_ID}/members/{nieuwe_id}/roles/{rol['id']}")
+    state["weekrol_houder"] = nieuwe_id or None
+    print("Weekrol gewisseld.")
+    return True
+
+
 # ---------------------------------------------------------------- tekst-hulpjes
 
 def ranking_lines(rows, unit_one, unit_many):
@@ -170,6 +211,21 @@ def ranking_lines(rows, unit_one, unit_many):
         unit = unit_one if n == 1 else unit_many
         lines.append(f"{prefix} **{name}** — {n} {unit}")
     return "\n".join(lines) if lines else "_Nog niemand op het bord._"
+
+
+def records_tekst(records):
+    regels = []
+    ww = records.get("week_wins")
+    if ww:
+        regels.append(f"📈 Meeste wins in één week: **{ww['naam']}** — {ww['waarde']} (week van {ww['week']})")
+    wk = records.get("week_kills")
+    if wk:
+        regels.append(f"⚔️ Meeste eliminaties in één week: **{wk['naam']}** — {wk['waarde']} (week van {wk['week']})")
+    sv = records.get("speler_vd_week") or {}
+    if sv:
+        naam, n = sorted(sv.items(), key=lambda x: (-x[1], x[0].lower()))[0]
+        regels.append(f"👑 Vaakst speler van de week: **{naam}** — {n}×")
+    return "\n".join(regels) if regels else "_Nog geen records: de eerste worden maandag gezet._"
 
 
 def opsomming(items):
@@ -190,10 +246,11 @@ def sort_rows(rows):
 
 # ---------------------------------------------------------------- hoofdprogramma
 
-def run(state, players, api_key, webhook, dry_run, now_nl):
+def run(state, players, api_key, webhook, dry_run, now_nl, bot_token=""):
     today = now_nl.date()
     this_week = week_start(today)
     first_run = not state["players"]
+    state.setdefault("eerste_week", this_week)   # die week is onvolledig: telt niet voor records
 
     def tag(p):
         did = (p.get("discord_id") or "").strip()
@@ -202,7 +259,10 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
     new_wins = []        # (speler, aantal)
     milestones = []      # (speler, mijlpaal)
     week_rows, kill_rows, season_rows = [], [], []
-    last_week_rows = []
+    last_week_rows, last_week_kills = [], []
+    vorige_week_start = None
+    seizoen_voor = []     # (naam, wins) zoals bekend vóór deze run (voor de seizoensafsluiter)
+    speler_op_naam = {}
     problems = []
 
     for p in players:
@@ -214,6 +274,9 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
 
         key = p["epic"].lower()
         prev = state["players"].get(key)
+        speler_op_naam[name] = p
+        if prev:
+            seizoen_voor.append((name, prev.get("season", 0)))
         lifetime, season = stats["lifetime_wins"], stats["season_wins"]
         kills = stats["lifetime_kills"]
 
@@ -236,6 +299,8 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
         # nieuwe week? eindstand vorige week bewaren en opnieuw beginnen
         if prev.get("week_start") != this_week:
             last_week_rows.append((name, max(0, lifetime - prev.get("week_base", lifetime))))
+            last_week_kills.append((name, max(0, kills - prev.get("week_base_kills", kills))))
+            vorige_week_start = prev.get("week_start")
             prev["week_start"] = this_week
             prev["week_base"] = lifetime
             prev["week_base_kills"] = kills
@@ -248,7 +313,9 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
         season_rows.append((name, season))
 
     week_rows, kill_rows, season_rows = map(sort_rows, (week_rows, kill_rows, season_rows))
-    last_week_rows = sort_rows(last_week_rows)
+    last_week_rows, last_week_kills = sort_rows(last_week_rows), sort_rows(last_week_kills)
+    seizoen_voor = sort_rows(seizoen_voor)
+    records = state.setdefault("records", {})
 
     def send(payload):
         payload = {k: v for k, v in payload.items() if v is not None}
@@ -291,18 +358,74 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
             berichten.append({"id": mid, "soort": "mijlpaal", "datum": today.isoformat()})
         print("Mijlpaal gepost.")
 
-    # ---------- 3) maandag: eindstand vorige week (eenmalig)
+    # ---------- 2) maandag: eindstand vorige week, records en de weekrol
     if last_week_rows and any(n > 0 for _, n in last_week_rows):
         winner, top = last_week_rows[0]
-        mid = send({"embeds": [{
-            "title": "👑 Eindstand vorige week",
-            "description": f"Speler van de week: **{winner}** met {top} win{'s' if top != 1 else ''}! 🎉\n\n"
-            + ranking_lines(last_week_rows, "win", "wins"),
-            "color": COLOR_GOLD,
-        }]})
+        week_label = nl_datum(vorige_week_start) if vorige_week_start else "vorige week"
+
+        # records bijwerken
+        nieuwe_records = []
+        volledige_week = vorige_week_start != state.get("eerste_week")
+        if volledige_week and top > records.get("week_wins", {}).get("waarde", 0):
+            records["week_wins"] = {"naam": winner, "waarde": top, "week": week_label}
+            nieuwe_records.append(f"📈 Nieuw record: **{winner}** met {top} wins in één week!")
+        if volledige_week and last_week_kills and last_week_kills[0][1] > records.get("week_kills", {}).get("waarde", 0):
+            kn, kv = last_week_kills[0]
+            records["week_kills"] = {"naam": kn, "waarde": kv, "week": week_label}
+            nieuwe_records.append(f"⚔️ Nieuw record: **{kn}** met {kv} eliminaties in één week!")
+        tellers = records.setdefault("speler_vd_week", {})
+        tellers[winner] = tellers.get(winner, 0) + 1
+
+        # rol wisselen
+        winnaar_p = speler_op_naam.get(winner, {})
+        winnaar_id = (winnaar_p.get("discord_id") or "").strip()
+        rol_tekst = ""
+        if bot_token and not dry_run:
+            try:
+                if wissel_weekrol(bot_token, state, winnaar_id):
+                    rol_tekst = "\nDe rol **👑 Fortnite speler van de week** is deze week binnen!"
+            except Exception as e:
+                print(f"Weekrol wisselen mislukt: {e}")
+        naam_tag = f"<@{winnaar_id}>" if winnaar_id else f"**{winner}**"
+
+        mid = send({
+            "content": f"<@{winnaar_id}>" if winnaar_id else None,
+            "allowed_mentions": {"users": [winnaar_id] if winnaar_id else []},
+            "embeds": [{
+                "title": "👑 Fortnite speler van de week",
+                "description": f"{naam_tag} met {top} win{'s' if top != 1 else ''}! 🎉{rol_tekst}\n\n"
+                + ranking_lines(last_week_rows, "win", "wins")
+                + ("\n\n" + "\n".join(nieuwe_records) if nieuwe_records else ""),
+                "color": COLOR_GOLD,
+            }],
+        })
         if mid:
             berichten.append({"id": mid, "soort": "week", "datum": today.isoformat()})
         print("Weekeindstand gepost.")
+
+    # ---------- 3) seizoensafsluiter (1x, eerste run na de einddatum)
+    if today.isoformat() > SEASON_END and state.get("seizoen_afgesloten") != SEASON_NAME:
+        if seizoen_voor and seizoen_voor[0][1] > 0:
+            podium = []
+            for i, (n, w) in enumerate(seizoen_voor[:3]):
+                p_ = speler_op_naam.get(n, {})
+                t = f"<@{p_['discord_id']}>" if (p_.get("discord_id") or "").strip() else f"**{n}**"
+                podium.append(f"{MEDALS[i]} {t} — {w} win{'s' if w != 1 else ''}")
+            ids = [speler_op_naam.get(n, {}).get("discord_id") for n, _ in seizoen_voor[:3]]
+            ids = [i for i in ids if i]
+            mid = send({
+                "content": " ".join(f"<@{i}>" for i in ids) or None,
+                "allowed_mentions": {"users": ids},
+                "embeds": [{
+                    "title": f"🏁 Einde van {SEASON_NAME}",
+                    "description": f"📆 {nl_datum(SEASON_START)} t/m {nl_datum(SEASON_END)}\n\n**Podium van het seizoen**\n"
+                    + "\n".join(podium) + "\n\n**📜 Records**\n" + records_tekst(records)
+                    + "\n\nBedankt voor een mooi seizoen! Het leaderboard begint nu opnieuw 🚀",
+                    "color": COLOR_GOLD,
+                }],
+            })
+            print("Seizoensafsluiter gepost.")
+        state["seizoen_afgesloten"] = SEASON_NAME
 
     # ---------- 4) live leaderboard: 1 bericht dat steeds wordt bijgewerkt
     if SEASON_START <= today.isoformat() <= SEASON_END:
@@ -316,13 +439,13 @@ def run(state, players, api_key, webhook, dry_run, now_nl):
             "title": "🏆 Live leaderboard",
             "description": (
                 "Dit bericht wordt elk kwartier automatisch bijgewerkt.\n"
-                "Bij elke 5 wins dit seizoen (5, 10, 15 …) volgt een felicitatie 🎊\n"
                 "_Wins verschijnen meestal binnen een uur, zodra Epic de stats bijwerkt._"
             ),
             "color": COLOR_GOLD,
         },
         {"title": "📅 Wins deze week", "description": ranking_lines(week_rows, "win", "wins"), "color": COLOR_PURPLE},
         {"title": "⚔️ Eliminaties deze week", "description": ranking_lines(kill_rows, "eliminatie", "eliminaties"), "color": COLOR_PURPLE},
+        {"title": "📜 Records", "description": records_tekst(records), "color": COLOR_PURPLE},
         {
             "title": season_title,
             "description": season_intro + ranking_lines(season_rows, "win", "wins"),
@@ -398,6 +521,7 @@ def main():
     api_key = os.environ.get("FORTNITE_API_KEY", "").strip()
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     alert_webhook = os.environ.get("DISCORD_ALERT_WEBHOOK", "").strip()
+    bot_token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
     dry_run = os.environ.get("DRY_RUN") == "1"
     if not api_key or (not webhook and not dry_run):
         sys.exit("FORTNITE_API_KEY en/of DISCORD_WEBHOOK_URL ontbreekt.")
@@ -408,7 +532,7 @@ def main():
     now_nl = datetime.now(ZoneInfo("Europe/Amsterdam"))
 
     try:
-        failed, reden = run(state, players, api_key, webhook, dry_run, now_nl)
+        failed, reden = run(state, players, api_key, webhook, dry_run, now_nl, bot_token)
     except Exception as e:
         traceback.print_exc()
         failed, reden = True, f"{e.__class__.__name__}: {e}"

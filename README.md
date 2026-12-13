@@ -3,8 +3,10 @@
 Deze bot post in **#🏆・fortnite-wins**:
 
 - 🎊 **mijlpalen**: felicitatie (met tag) bij 5, 10, 15, 20 … wins dit seizoen
-- 📊 **live leaderboard**: wins deze week, eliminaties deze week en wins dit seizoen, elk kwartier bijgewerkt
-- 👑 **op maandag**: de eindstand + speler van de week
+- 📊 **live leaderboard**: wins deze week, eliminaties deze week, records en wins dit seizoen, elk kwartier bijgewerkt
+- 👑 **op maandag**: de eindstand + speler van de week, die ook de rol **👑 Fortnite speler van de week** krijgt
+- 📜 **records**: meeste wins en eliminaties in één week, en wie het vaakst speler van de week was
+- 🏁 **einde seizoen**: eenmalig een afsluiter met podium (top 3) en de records
 - 🧹 **opruimen**: mijlpaal- en weekberichten verdwijnen na 7 dagen (het leaderboard blijft altijd staan)
 - ⚠️ **storingsmelding** in het modkanaal als de stats 3 checks op rij (~45 min) niet op te halen zijn
 
@@ -36,12 +38,17 @@ Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te h
 
 ### 4. Geheime codes toevoegen
 In je repository: **Settings → Secrets and variables → Actions → New repository secret**.
-Maak er twee:
 
 | Name | Secret |
 |---|---|
 | `FORTNITE_API_KEY` | je key uit stap 1 |
 | `DISCORD_WEBHOOK_URL` | je webhook-URL uit stap 2 |
+| `DISCORD_ALERT_WEBHOOK` | (optioneel) webhook in het modkanaal voor storingsmeldingen |
+| `DISCORD_BOT_TOKEN` | (optioneel) token van de bot *Fortnite Wins*, voor de weekrol |
+
+**Weekrol:** de bot *Fortnite Wins* (Discord Developer Portal) staat op de server met alleen het recht *Rollen beheren*.
+Zijn rol moet in *Serverinstellingen → Rollen* **boven** de rol *👑 Fortnite speler van de week* staan.
+De bot hoeft nooit online te zijn; zonder token werkt alles behalve het uitdelen van de rol.
 
 ### 5. Spelers invullen
 Open `players.json` in GitHub → potloodje ✏️ → vul de spelers in:
