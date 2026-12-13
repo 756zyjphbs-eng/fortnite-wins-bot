@@ -5,8 +5,8 @@ Draait elke 5 minuten (via GitHub Actions), haalt de Fortnite-stats op van alle
 spelers in players.json en post in Discord:
   - elke 5 min: wie er sinds de vorige check een Victory Royale heeft gehaald
     (alleen als er nieuwe wins zijn)
-  - 1x per dag (vanaf LEADERBOARD_HOUR): leaderboard van deze week en dit seizoen,
-    op maandag ook de eindstand van vorige week
+  - een LIVE leaderboard (week + seizoen): 1 bericht dat elke run wordt bijgewerkt
+  - op maandag: apart bericht met de eindstand en speler van vorige week
 
 Nodig (als GitHub Secrets):
   FORTNITE_API_KEY     -> gratis key van https://fortnite-api.com
@@ -31,7 +31,6 @@ TOP_N = 10
 MEDALS = ["🥇", "🥈", "🥉"]
 COLOR_GOLD = 0xF5B700
 COLOR_PURPLE = 0x9B59B6
-LEADERBOARD_HOUR = 9   # vanaf dit uur (NL-tijd) komt het dagelijkse leaderboard
 
 
 # ---------------------------------------------------------------- bestanden
@@ -82,16 +81,36 @@ def fetch_stats(api_key, epic_name, platform="epic"):
 
 # ---------------------------------------------------------------- Discord
 
-def post_discord(webhook_url, payload):
+def discord_request(url, payload, method="POST"):
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
-        webhook_url,
+        url,
         data=body,
         headers={"Content-Type": "application/json", "User-Agent": "VVA-Fortnite-Wins-Bot"},
-        method="POST",
+        method=method,
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.status
+        raw = resp.read()
+        return json.loads(raw) if raw else {}
+
+
+def post_discord(webhook_url, payload):
+    """Post een nieuw bericht en geef het bericht-ID terug."""
+    sep = "&" if "?" in webhook_url else "?"
+    msg = discord_request(f"{webhook_url}{sep}wait=true", payload, "POST")
+    return msg.get("id")
+
+
+def edit_discord(webhook_url, message_id, payload):
+    """Werk een eerder gepost bericht bij. Geeft False als het bericht weg is."""
+    base = webhook_url.split("?")[0]
+    try:
+        discord_request(f"{base}/messages/{message_id}", payload, "PATCH")
+        return True
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
 
 
 def ranking_lines(rows, unit_one, unit_many):
@@ -115,7 +134,6 @@ def main():
     api_key = os.environ.get("FORTNITE_API_KEY", "").strip()
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     dry_run = os.environ.get("DRY_RUN") == "1"
-    force_board = os.environ.get("FORCE_LEADERBOARD") == "1"
     if not api_key or (not webhook and not dry_run):
         sys.exit("FORTNITE_API_KEY en/of DISCORD_WEBHOOK_URL ontbreekt.")
 
@@ -173,86 +191,80 @@ def main():
     new_wins.sort(key=lambda r: (-r[1], r[0].lower()))
     last_week_rows.sort(key=lambda r: (-r[1], r[0].lower()))
 
-    # eindstand vorige week bewaren tot het dagelijkse leaderboard
-    if last_week_rows:
-        state["vorige_week"] = last_week_rows
-    last_week_rows = state.get("vorige_week") or []
+    def send(payload):
+        if dry_run:
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+            return "dry-run"
+        return post_discord(webhook, payload)
 
-    post_board = first_run or force_board or (
-        state.get("laatste_leaderboard") != today.isoformat()
-        and now_nl.hour >= LEADERBOARD_HOUR
-    )
-
-    # ---------- bericht opbouwen
-    embeds = []
-    if first_run:
-        embeds.append({
-            "title": "🏆 Fortnite Wins Bot is gestart!",
-            "description": (
-                "Vanaf nu meld ik hier binnen een paar minuten wie er een **Victory Royale** "
-                "heeft gehaald, en elke ochtend om 9 uur komt het leaderboard "
-                "van de week en het seizoen."
-            ),
-            "color": COLOR_GOLD,
-        })
-    elif new_wins:
+    # ---------- 1) nieuwe wins: los bericht
+    if new_wins and not first_run:
         lines = [
             f"🎉 **{n}** heeft {'een' if k == 1 else k} Victory Royale{'s' if k > 1 else ''} gehaald!"
             for n, k in new_wins
         ]
-        embeds.append({
+        send({"username": "Fortnite Wins", "embeds": [{
             "title": "🏆 Victory Royale!",
             "description": "\n".join(lines),
             "color": COLOR_GOLD,
-        })
+        }]})
+        print("Winmelding gepost.")
 
-    if post_board and last_week_rows and any(n > 0 for _, n in last_week_rows):
+    # ---------- 2) maandag: eindstand vorige week (eenmalig)
+    if last_week_rows and any(n > 0 for _, n in last_week_rows):
         winner, top = last_week_rows[0]
-        embeds.append({
+        send({"username": "Fortnite Wins", "embeds": [{
             "title": "👑 Eindstand vorige week",
             "description": f"Speler van de week: **{winner}** met {top} win{'s' if top != 1 else ''}! 🎉\n\n"
             + ranking_lines(last_week_rows, "win", "wins"),
             "color": COLOR_GOLD,
-        })
+        }]})
+        print("Weekeindstand gepost.")
 
-    if post_board:
-        embeds.append({
-            "title": "📅 Leaderboard deze week",
+    # ---------- 3) live leaderboard: 1 bericht dat steeds wordt bijgewerkt
+    board = [
+        {
+            "title": "🏆 Live leaderboard",
+            "description": (
+                "Dit bericht wordt elke paar minuten automatisch bijgewerkt.\n"
+                "Een **Victory Royale** gehaald? Dan verschijnt er binnen een paar minuten een melding hieronder 🎉"
+            ),
+            "color": COLOR_GOLD,
+        },
+        {
+            "title": "📅 Deze week",
             "description": ranking_lines(week_rows, "win", "wins"),
             "color": COLOR_PURPLE,
-        })
-        embeds.append({
-            "title": "🌍 Leaderboard dit seizoen",
+        },
+        {
+            "title": "🌍 Dit seizoen",
             "description": ranking_lines(season_rows, "win", "wins"),
             "color": COLOR_PURPLE,
-            "footer": {"text": f"Bijgewerkt op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"},
-        })
-
-    # problemen alleen bij het dagelijkse leaderboard melden (anders elk uur spam)
-    if problems and post_board:
-        embeds.append({
+            "footer": {"text": f"Bijgewerkt om {now_nl.strftime('%H:%M')} op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"},
+        },
+    ]
+    if problems:
+        board.append({
             "title": "⚠️ Kon niet ophalen",
             "description": "\n".join(f"• **{n}**: {m}" for n, m in problems)
             + "\n\n_Stats op privé? Zet in Fortnite bij Instellingen → Account en privacy "
               "je stats/ranglijst op openbaar._",
             "color": 0xE74C3C,
         })
+    board_payload = {"username": "Fortnite Wins", "embeds": board}
 
-    if embeds:
-        payload = {"username": "Fortnite Wins", "embeds": embeds[:10]}
-        if dry_run:
-            print(json.dumps(payload, indent=2, ensure_ascii=False))
-        else:
-            post_discord(webhook, payload)
-            print("Bericht gepost in Discord.")
+    board_id = state.get("leaderboard_bericht_id")
+    if dry_run:
+        print(json.dumps(board_payload, indent=2, ensure_ascii=False))
+    elif board_id and edit_discord(webhook, board_id, board_payload):
+        print("Live leaderboard bijgewerkt.")
     else:
-        print("Geen nieuwe wins, niets gepost.")
+        state["leaderboard_bericht_id"] = post_discord(webhook, board_payload)
+        print("Nieuw live leaderboard gepost.")
 
-    if post_board:
-        state["laatste_leaderboard"] = today.isoformat()
-        state.pop("vorige_week", None)
+    state.pop("laatste_leaderboard", None)
+    state.pop("vorige_week", None)
     save_json(STATE_FILE, state)
-
 
 if __name__ == "__main__":
     main()

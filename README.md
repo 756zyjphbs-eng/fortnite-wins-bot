@@ -3,8 +3,8 @@
 Deze bot post in **#🏆・fortnite-wins**:
 
 - 🎉 **elke 5 minuten**: wie er een **Victory Royale** heeft gehaald (alleen als er nieuwe wins zijn)
-- 📅 **elke ochtend om 9 uur**: het leaderboard van deze week en dit seizoen
-  (op maandag ook de eindstand + speler van de week 👑)
+- 📊 **live leaderboard**: één bericht met de stand van deze week en dit seizoen, elke 5 minuten bijgewerkt
+- 👑 **op maandag**: de eindstand + speler van de week
 
 Hij draait gratis bij **GitHub Actions**. Je hoeft zelf niets aan of online te hebben.
 
@@ -69,6 +69,6 @@ Binnen een minuut staat het startbericht in Discord. Vanaf nu gaat het elke ocht
   *Instellingen → Account en privacy* zijn stats op openbaar zetten. De bot meldt het als het misgaat.
 - **Nieuwe speler toevoegen** = alleen `players.json` aanpassen. Zijn wins tellen vanaf de volgende dag.
 - **Hoe vaak**: `cron: "*/5 * * * *"` in `daily.yml` = elke 5 minuten (minimum bij GitHub; bij drukte soms wat later).
-- **Leaderboard-tijd**: `LEADERBOARD_HOUR = 9` in `fortnite_wins.py`.
+- Het ID van het live-leaderboardbericht staat in `state.json`. Verwijder je dat bericht, dan post de bot vanzelf een nieuw.
 - De repository is **openbaar** (dan zijn GitHub Actions onbeperkt gratis). De geheime codes blijven geheim.
 - `state.json` maakt de bot zelf aan. Daarin onthoudt hij de stand; niet aankomen.
