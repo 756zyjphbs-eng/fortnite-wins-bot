@@ -1,15 +1,18 @@
 name: Fortnite wins
 
+# De bot draait in één lange sessie van ~5,5 uur en checkt daarin elke 5 minuten.
+# Aan het eind start hij zichzelf opnieuw, zodat hij altijd blijft lopen.
+# Stoppen: ga naar Actions → Fortnite wins → "..." → Disable workflow,
+# of annuleer de lopende run (een geannuleerde run start zichzelf níet opnieuw).
 on:
+  workflow_dispatch: {}
   schedule:
-    # Elke 5 minuten (het minimum bij GitHub). Nieuwe wins worden direct gepost,
-    # het leaderboard 1x per dag vanaf 09:00 (NL-tijd).
-    # Bij drukte start GitHub een run soms wat later of slaat er een over.
-    - cron: "*/5 * * * *"
-  workflow_dispatch: {}   # knop "Run workflow" om handmatig te testen
+    # Reserve: mocht de keten ooit breken, dan start GitHub hem (als het schema werkt) weer op.
+    - cron: "17 */6 * * *"
 
 permissions:
-  contents: write         # nodig om state.json op te slaan
+  contents: write   # state.json opslaan
+  actions: write    # zichzelf opnieuw starten
 
 concurrency:
   group: fortnite-wins
@@ -18,6 +21,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -25,18 +29,30 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Stats ophalen en posten
+      - name: Elke 5 minuten stats ophalen en posten (± 5,5 uur)
         env:
           FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          # handmatig starten = altijd het leaderboard posten (handig om te testen)
-          FORCE_LEADERBOARD: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-        run: python fortnite_wins.py
-
-      - name: Stand opslaan
+          DISCORD_ALERT_WEBHOOK: ${{ secrets.DISCORD_ALERT_WEBHOOK }}
         run: |
           git config user.name "fortnite-wins-bot"
           git config user.email "fortnite-wins-bot@users.noreply.github.com"
-          git add state.json
-          git diff --cached --quiet || git commit -m "Stand bijgewerkt $(date +%F)"
-          git push
+          end=$((SECONDS + 330*60))
+          while [ $SECONDS -lt $end ]; do
+            # nieuwste spelerslijst en code ophalen (wijzigingen tellen dus binnen 5 min mee)
+            git pull --rebase -q origin main || git rebase --abort || true
+            python fortnite_wins.py || echo "Run gaf een fout, volgende keer opnieuw."
+            if ! git diff --quiet -- state.json; then
+              git add state.json
+              git commit -qm "Stand bijgewerkt $(date +'%F %H:%M')"
+              git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; } || true
+            fi
+            [ $((SECONDS + 300)) -lt $end ] || break
+            sleep 300
+          done
+
+      - name: Volgende ronde starten
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily.yml --ref main --repo "${{ github.repository }}"
