@@ -74,13 +74,7 @@
     }
   },
   "leaderboard_bericht_id": "1581712210969759858",
-  "berichten": [
-    {
-      "id": "1581720426965639349",
-      "soort": "win",
-      "datum": "2026-12-13"
-    }
-  ],
+  "berichten": [],
   "storing_teller": 0,
   "storing_gemeld": false,
   "eerste_week": "2026-12-07",
