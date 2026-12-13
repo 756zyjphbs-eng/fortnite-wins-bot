@@ -35,6 +35,7 @@ jobs:
           FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_ALERT_WEBHOOK: ${{ secrets.DISCORD_ALERT_WEBHOOK }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: |
           git config user.name "fortnite-wins-bot"
           git config user.email "fortnite-wins-bot@users.noreply.github.com"
