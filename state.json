@@ -1,17 +1,17 @@
 {
   "players": {
     "maaryor": {
-      "lifetime": 9,
+      "lifetime": 10,
       "week_start": "2026-12-07",
       "week_base": 9,
-      "season": 1,
+      "season": 2,
       "naam": "Maaryor"
     },
     "justanoek": {
-      "lifetime": 646,
+      "lifetime": 647,
       "week_start": "2026-12-07",
       "week_base": 646,
-      "season": 7,
+      "season": 8,
       "naam": "Justanoek"
     },
     "mellvdm": {
@@ -37,5 +37,11 @@
     }
   },
   "leaderboard_bericht_id": "1581712210969759858",
-  "berichten": []
+  "berichten": [
+    {
+      "id": "1581720426965639349",
+      "soort": "win",
+      "datum": "2026-12-13"
+    }
+  ]
 }
