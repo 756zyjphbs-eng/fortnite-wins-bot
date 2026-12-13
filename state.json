@@ -1,0 +1,40 @@
+{
+  "players": {
+    "maaryor": {
+      "lifetime": 9,
+      "week_start": "2026-12-07",
+      "week_base": 9,
+      "season": 1,
+      "naam": "Maaryor"
+    },
+    "justanoek": {
+      "lifetime": 646,
+      "week_start": "2026-12-07",
+      "week_base": 646,
+      "season": 7,
+      "naam": "Justanoek"
+    },
+    "mellvdm": {
+      "lifetime": 12,
+      "week_start": "2026-12-07",
+      "week_base": 12,
+      "season": 7,
+      "naam": "Mellvdm"
+    },
+    "lien_vv": {
+      "lifetime": 574,
+      "week_start": "2026-12-07",
+      "week_base": 574,
+      "season": 10,
+      "naam": "Lien_vV"
+    },
+    "frezzy074": {
+      "lifetime": 37,
+      "week_start": "2026-12-07",
+      "week_base": 37,
+      "season": 6,
+      "naam": "Frezzy074"
+    }
+  },
+  "laatste_leaderboard": "2026-12-13"
+}
