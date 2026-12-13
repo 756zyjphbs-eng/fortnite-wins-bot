@@ -33,6 +33,18 @@ MEDALS = ["🥇", "🥈", "🥉"]
 COLOR_GOLD = 0xF5B700
 COLOR_PURPLE = 0x9B59B6
 
+# Huidig Fortnite-seizoen (pas aan bij een nieuw seizoen).
+# Na de einddatum valt de titel vanzelf terug op alleen "Dit seizoen".
+SEASON_NAME = "Fortnite Infinite Season 1"
+SEASON_START = "2026-12-05"
+SEASON_END = "2027-03-03"
+MAANDEN = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+
+def nl_datum(iso):
+    d = datetime.strptime(iso, "%Y-%m-%d").date()
+    return f"{d.day} {MAANDEN[d.month - 1]} {d.year}"
+
 
 # ---------------------------------------------------------------- bestanden
 
@@ -259,6 +271,12 @@ def main():
         print("Weekeindstand gepost.")
 
     # ---------- 3) live leaderboard: 1 bericht dat steeds wordt bijgewerkt
+    if SEASON_START <= today.isoformat() <= SEASON_END:
+        season_title = f"🌍 Dit seizoen – {SEASON_NAME}"
+        season_intro = f"📆 {nl_datum(SEASON_START)} t/m {nl_datum(SEASON_END)}\n\n"
+    else:
+        season_title, season_intro = "🌍 Dit seizoen", ""
+
     board = [
         {
             "title": "🏆 Live leaderboard",
@@ -274,8 +292,8 @@ def main():
             "color": COLOR_PURPLE,
         },
         {
-            "title": "🌍 Dit seizoen",
-            "description": ranking_lines(season_rows, "win", "wins"),
+            "title": season_title,
+            "description": season_intro + ranking_lines(season_rows, "win", "wins"),
             "color": COLOR_PURPLE,
             "footer": {"text": f"Bijgewerkt om {now_nl.strftime('%H:%M')} op {today.strftime('%d-%m-%Y')} • VVA Gaming Squad"},
         },
