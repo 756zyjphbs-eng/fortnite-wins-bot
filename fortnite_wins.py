@@ -48,7 +48,7 @@ MILESTONE_STEP = 5   # felicitatie bij 5, 10, 15, 20 ... wins dit seizoen
 GUILD_ID = "1541859220042022952"
 WEEK_ROLE_MATCH = "speler van de week"
 
-# Na zoveel mislukte runs op rij (1 run = ~5 min) komt er een storingsmelding
+# Na zoveel mislukte runs op rij (1 run = ~15 min) komt er een storingsmelding
 ALERT_AFTER_FAILED_RUNS = 3
 
 # Huidig Fortnite-seizoen (pas aan bij een nieuw seizoen).
@@ -56,6 +56,10 @@ ALERT_AFTER_FAILED_RUNS = 3
 SEASON_NAME = "Fortnite Infinite Season 1"
 SEASON_START = "2026-12-05"
 SEASON_END = "2027-03-03"
+# De week wisselt op maandag om 06:00 (niet om middernacht), zodat late zondag-wins
+# die Epic pas na 00:00 doorgeeft nog bij de oude week horen.
+WEEK_WISSEL_UUR = 6
+
 MAANDEN = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
 
 
@@ -181,22 +185,26 @@ def bot_request(token, method, path):
         return json.loads(raw) if raw else {}
 
 
-def wissel_weekrol(token, state, nieuwe_id):
-    """Haalt de rol weg bij de vorige winnaar en geeft hem aan de nieuwe."""
+def wissel_weekrol(token, state, nieuwe_ids):
+    """Haalt de rol weg bij de vorige winnaar(s) en geeft hem aan de nieuwe (bij gelijkspel meerdere)."""
     roles = bot_request(token, "GET", f"/guilds/{GUILD_ID}/roles")
     rol = next((r for r in roles if WEEK_ROLE_MATCH in r["name"].lower()), None)
     if not rol:
         print("Rol 'speler van de week' niet gevonden.")
         return False
-    oude_id = state.get("weekrol_houder")
-    if oude_id and oude_id != nieuwe_id:
-        try:
-            bot_request(token, "DELETE", f"/guilds/{GUILD_ID}/members/{oude_id}/roles/{rol['id']}")
-        except urllib.error.HTTPError as e:
-            print(f"Rol weghalen mislukt ({e.code}).")
-    if nieuwe_id:
-        bot_request(token, "PUT", f"/guilds/{GUILD_ID}/members/{nieuwe_id}/roles/{rol['id']}")
-    state["weekrol_houder"] = nieuwe_id or None
+    oud = state.get("weekrol_houder") or []
+    if isinstance(oud, str):
+        oud = [oud]
+    nieuwe_ids = [i for i in nieuwe_ids if i]
+    for oude_id in oud:
+        if oude_id not in nieuwe_ids:
+            try:
+                bot_request(token, "DELETE", f"/guilds/{GUILD_ID}/members/{oude_id}/roles/{rol['id']}")
+            except urllib.error.HTTPError as e:
+                print(f"Rol weghalen mislukt ({e.code}).")
+    for nid in nieuwe_ids:
+        bot_request(token, "PUT", f"/guilds/{GUILD_ID}/members/{nid}/roles/{rol['id']}")
+    state["weekrol_houder"] = nieuwe_ids
     print("Weekrol gewisseld.")
     return True
 
@@ -257,7 +265,7 @@ def sort_rows(rows):
 
 def run(state, players, api_key, webhook, dry_run, now_nl, bot_token=""):
     today = now_nl.date()
-    this_week = week_start(today)
+    this_week = week_start((now_nl - timedelta(hours=WEEK_WISSEL_UUR)).date())
     first_run = not state["players"]
     state.setdefault("eerste_week", this_week)   # die week is onvolledig: telt niet voor records
 
@@ -367,42 +375,47 @@ def run(state, players, api_key, webhook, dry_run, now_nl, bot_token=""):
             berichten.append({"id": mid, "soort": "mijlpaal", "datum": today.isoformat()})
         print("Mijlpaal gepost.")
 
-    # ---------- 2) maandag: eindstand vorige week, records en de weekrol
-    if last_week_rows and any(n > 0 for _, n in last_week_rows):
-        winner, top = last_week_rows[0]
+    # ---------- 2) maandag: eindstand vorige week, records en de weekrol (1x per week)
+    if last_week_rows and any(n > 0 for _, n in last_week_rows) and state.get("weekbericht_voor") != this_week:
+        state["weekbericht_voor"] = this_week
+        top = last_week_rows[0][1]
+        winnaars = [n for n, w in last_week_rows if w == top]      # gelijkspel = gedeelde titel
         week_label = nl_datum(vorige_week_start) if vorige_week_start else "vorige week"
 
         # records bijwerken
         nieuwe_records = []
         volledige_week = vorige_week_start != state.get("eerste_week")
         if volledige_week and top > records.get("week_wins", {}).get("waarde", 0):
-            records["week_wins"] = {"naam": winner, "waarde": top, "week": week_label}
-            nieuwe_records.append(f"📈 Nieuw record: **{winner}** met {top} wins in één week!")
+            records["week_wins"] = {"naam": opsomming(winnaars), "waarde": top, "week": week_label}
+            nieuwe_records.append(f"📈 Nieuw record: **{opsomming(winnaars)}** met {top} wins in één week!")
         if volledige_week and last_week_kills and last_week_kills[0][1] > records.get("week_kills", {}).get("waarde", 0):
             kn, kv = last_week_kills[0]
             records["week_kills"] = {"naam": kn, "waarde": kv, "week": week_label}
             nieuwe_records.append(f"⚔️ Nieuw record: **{kn}** met {kv} eliminaties in één week!")
         tellers = records.setdefault("speler_vd_week", {})
-        tellers[winner] = tellers.get(winner, 0) + 1
+        for w in winnaars:
+            tellers[w] = tellers.get(w, 0) + 1
 
         # rol wisselen
-        winnaar_p = speler_op_naam.get(winner, {})
-        winnaar_id = (winnaar_p.get("discord_id") or "").strip()
+        winnaar_ids = [(speler_op_naam.get(w, {}).get("discord_id") or "").strip() for w in winnaars]
+        winnaar_ids = [i for i in winnaar_ids if i]
         rol_tekst = ""
         if bot_token and not dry_run:
             try:
-                if wissel_weekrol(bot_token, state, winnaar_id):
+                if wissel_weekrol(bot_token, state, winnaar_ids):
                     rol_tekst = "\nDe rol **👑 Fortnite speler van de week** is deze week binnen!"
             except Exception as e:
                 print(f"Weekrol wisselen mislukt: {e}")
-        naam_tag = f"<@{winnaar_id}>" if winnaar_id else f"**{winner}**"
+        def naam_tag(w):
+            did = (speler_op_naam.get(w, {}).get("discord_id") or "").strip()
+            return f"<@{did}>" if did else f"**{w}**"
 
         mid = send({
-            "content": f"<@{winnaar_id}>" if winnaar_id else None,
-            "allowed_mentions": {"users": [winnaar_id] if winnaar_id else []},
+            "content": " ".join(f"<@{i}>" for i in winnaar_ids) or None,
+            "allowed_mentions": {"users": winnaar_ids},
             "embeds": [{
-                "title": "👑 Fortnite speler van de week",
-                "description": f"{naam_tag} met {top} win{'s' if top != 1 else ''}! 🎉{rol_tekst}\n\n"
+                "title": "👑 Fortnite speler van de week" if len(winnaars) == 1 else "👑 Fortnite spelers van de week",
+                "description": f"{opsomming([naam_tag(w) for w in winnaars])} met {top} win{'s' if top != 1 else ''}! 🎉{rol_tekst}\n\n"
                 + ranking_lines(last_week_rows, "win", "wins")
                 + ("\n\n" + "\n".join(nieuwe_records) if nieuwe_records else ""),
                 "color": COLOR_GOLD,

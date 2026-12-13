@@ -4,7 +4,7 @@ Deze bot post in **#🏆・fortnite-wins**:
 
 - 🎊 **mijlpalen**: felicitatie (met tag) bij 5, 10, 15, 20 … wins dit seizoen
 - 📊 **live leaderboard**: wins deze week, eliminaties deze week, records en wins dit seizoen, elk kwartier bijgewerkt
-- 👑 **op maandag**: de eindstand + speler van de week, die ook de rol **👑 Fortnite speler van de week** krijgt
+- 👑 **maandag rond 06:00**: de eindstand + speler van de week, die ook de rol **👑 Fortnite speler van de week** krijgt (bij gelijkspel delen ze de titel). De week wisselt om 06:00 zodat late zondag-wins nog meetellen.
 - 📜 **records**: meeste wins en eliminaties in één week, en wie het vaakst speler van de week was
 - 🏁 **einde seizoen**: eenmalig een afsluiter met podium (top 3) en de records
 - 🧹 **opruimen**: mijlpaal- en weekberichten verdwijnen na 7 dagen (het leaderboard blijft altijd staan)
