@@ -10,13 +10,13 @@
       "kills": 287
     },
     "justanoek": {
-      "lifetime": 648,
+      "lifetime": 649,
       "week_start": "2026-12-14",
       "week_base": 648,
-      "season": 9,
+      "season": 10,
       "naam": "Justanoek",
       "week_base_kills": 9140,
-      "kills": 9145
+      "kills": 9152
     },
     "mellvdm": {
       "lifetime": 12,
@@ -52,7 +52,7 @@
       "season": 6,
       "naam": "Vegakippetje",
       "week_base_kills": 19389,
-      "kills": 19431
+      "kills": 19435
     },
     "tygohub": {
       "lifetime": 262,
@@ -64,9 +64,9 @@
       "naam": "Tygohub"
     },
     "etiennemoreno": {
-      "lifetime": 29,
-      "season": 4,
-      "kills": 547,
+      "lifetime": 30,
+      "season": 5,
+      "kills": 556,
       "week_start": "2026-12-14",
       "week_base": 29,
       "week_base_kills": 535,
@@ -82,6 +82,11 @@
     },
     {
       "id": "1582122040209576006",
+      "soort": "mijlpaal",
+      "datum": "2026-12-14"
+    },
+    {
+      "id": "1582133717852225567",
       "soort": "mijlpaal",
       "datum": "2026-12-14"
     }
