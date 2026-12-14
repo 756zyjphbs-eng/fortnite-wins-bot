@@ -226,7 +226,8 @@ def ranking_lines(rows, unit_one, unit_many):
         unit = unit_one if n == 1 else unit_many
         lines.append(f"{prefix} **{name}** — {n} {unit}")
     if nul:
-        lines.append(f"_Nog geen {unit_many}: {opsomming(nul)}_")
+        namen = [n.replace("\\", "\\\\").replace("_", "\\_").replace("*", "\\*") for n in nul]
+        lines.append(f"*Nog geen {unit_many}: {opsomming(namen)}*")
     return "\n".join(lines) if lines else "_Nog niemand op het bord._"
 
 
