@@ -2,52 +2,52 @@
   "players": {
     "maaryor": {
       "lifetime": 12,
-      "week_start": "2026-12-07",
-      "week_base": 9,
+      "week_start": "2026-12-14",
+      "week_base": 12,
       "season": 4,
       "naam": "Maaryor",
-      "week_base_kills": 201,
+      "week_base_kills": 260,
       "kills": 260
     },
     "justanoek": {
       "lifetime": 648,
-      "week_start": "2026-12-07",
-      "week_base": 646,
+      "week_start": "2026-12-14",
+      "week_base": 648,
       "season": 9,
       "naam": "Justanoek",
-      "week_base_kills": 9106,
+      "week_base_kills": 9140,
       "kills": 9140
     },
     "mellvdm": {
       "lifetime": 12,
-      "week_start": "2026-12-07",
+      "week_start": "2026-12-14",
       "week_base": 12,
       "season": 7,
       "naam": "Mellvdm",
-      "week_base_kills": 196,
+      "week_base_kills": 224,
       "kills": 224
     },
     "lien_vv": {
       "lifetime": 576,
-      "week_start": "2026-12-07",
-      "week_base": 574,
+      "week_start": "2026-12-14",
+      "week_base": 576,
       "season": 12,
       "naam": "Lien_vV",
-      "week_base_kills": 7740,
+      "week_base_kills": 7828,
       "kills": 7828
     },
     "frezzy074": {
       "lifetime": 37,
-      "week_start": "2026-12-07",
+      "week_start": "2026-12-14",
       "week_base": 37,
       "season": 6,
       "naam": "Frezzy074",
-      "week_base_kills": 867,
+      "week_base_kills": 868,
       "kills": 868
     },
     "vegakippetje": {
       "lifetime": 314,
-      "week_start": "2026-12-07",
+      "week_start": "2026-12-14",
       "week_base": 314,
       "season": 3,
       "naam": "Vegakippetje",
@@ -58,7 +58,7 @@
       "lifetime": 262,
       "season": 0,
       "kills": 9584,
-      "week_start": "2026-12-07",
+      "week_start": "2026-12-14",
       "week_base": 262,
       "week_base_kills": 9584,
       "naam": "Tygohub"
@@ -67,16 +67,30 @@
       "lifetime": 29,
       "season": 4,
       "kills": 535,
-      "week_start": "2026-12-07",
+      "week_start": "2026-12-14",
       "week_base": 29,
-      "week_base_kills": 532,
+      "week_base_kills": 535,
       "naam": "EtienneMoreno"
     }
   },
   "leaderboard_bericht_id": "1581712210969759858",
-  "berichten": [],
+  "berichten": [
+    {
+      "id": "1581899930056925235",
+      "soort": "week",
+      "datum": "2026-12-14"
+    }
+  ],
   "storing_teller": 0,
   "storing_gemeld": false,
   "eerste_week": "2026-12-07",
-  "records": {}
+  "records": {
+    "speler_vd_week": {
+      "Maaryor": 1
+    }
+  },
+  "weekbericht_voor": "2026-12-14",
+  "weekrol_houder": [
+    "607523779848962049"
+  ]
 }
