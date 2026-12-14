@@ -456,11 +456,13 @@ def run(state, players, api_key, webhook, dry_run, now_nl, bot_token=""):
     else:
         season_title, season_intro = "🌍 Dit seizoen", ""
 
+    volgende = int((now_nl + timedelta(minutes=15)).timestamp())  # Discord toont dit in ieders eigen tijd
     board = [
         {
             "title": "🏆 Live leaderboard",
             "description": (
                 "Dit bericht wordt elk kwartier automatisch bijgewerkt.\n"
+                f"🔄 Volgende update: <t:{volgende}:t> (<t:{volgende}:R>)\n"
                 "_Wins verschijnen meestal binnen een uur, zodra Epic de stats bijwerkt._"
             ),
             "color": COLOR_GOLD,
