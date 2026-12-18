@@ -10,13 +10,13 @@
       "kills": 298
     },
     "justanoek": {
-      "lifetime": 654,
+      "lifetime": 655,
       "week_start": "2026-12-14",
       "week_base": 648,
-      "season": 15,
+      "season": 16,
       "naam": "Justanoek",
       "week_base_kills": 9140,
-      "kills": 9204
+      "kills": 9206
     },
     "mellvdm": {
       "lifetime": 13,
@@ -64,9 +64,9 @@
       "naam": "Tygohub"
     },
     "etiennemoreno": {
-      "lifetime": 33,
-      "season": 8,
-      "kills": 629,
+      "lifetime": 34,
+      "season": 9,
+      "kills": 639,
       "week_start": "2026-12-14",
       "week_base": 29,
       "week_base_kills": 535,
