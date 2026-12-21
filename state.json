@@ -1,40 +1,40 @@
 {
   "players": {
     "maaryor": {
-      "lifetime": 12,
+      "lifetime": 13,
       "week_start": "2026-12-21",
       "week_base": 12,
-      "season": 4,
+      "season": 5,
       "naam": "Maaryor",
       "week_base_kills": 298,
-      "kills": 303
+      "kills": 308
     },
     "justanoek": {
-      "lifetime": 657,
+      "lifetime": 658,
       "week_start": "2026-12-21",
       "week_base": 656,
-      "season": 18,
+      "season": 19,
       "naam": "Justanoek",
       "week_base_kills": 9255,
-      "kills": 9279
+      "kills": 9281
     },
     "mellvdm": {
-      "lifetime": 14,
+      "lifetime": 15,
       "week_start": "2026-12-21",
       "week_base": 14,
-      "season": 9,
+      "season": 10,
       "naam": "Mellvdm",
       "week_base_kills": 274,
-      "kills": 302
+      "kills": 308
     },
     "lien_vv": {
-      "lifetime": 577,
+      "lifetime": 578,
       "week_start": "2026-12-21",
       "week_base": 577,
-      "season": 13,
+      "season": 14,
       "naam": "Lien_vV",
       "week_base_kills": 7854,
-      "kills": 7865
+      "kills": 7868
     },
     "frezzy074": {
       "lifetime": 39,
@@ -88,6 +88,11 @@
     {
       "id": "1584437364930117714",
       "soort": "week",
+      "datum": "2026-12-21"
+    },
+    {
+      "id": "1584706051700297789",
+      "soort": "mijlpaal",
       "datum": "2026-12-21"
     }
   ],
