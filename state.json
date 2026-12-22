@@ -46,13 +46,13 @@
       "kills": 926
     },
     "vegakippetje": {
-      "lifetime": 320,
+      "lifetime": 321,
       "week_start": "2026-12-21",
       "week_base": 318,
-      "season": 9,
+      "season": 10,
       "naam": "Vegakippetje",
       "week_base_kills": 19462,
-      "kills": 19501
+      "kills": 19504
     },
     "tygohub": {
       "lifetime": 264,
@@ -94,6 +94,11 @@
       "id": "1584706051700297789",
       "soort": "mijlpaal",
       "datum": "2026-12-21"
+    },
+    {
+      "id": "1584924111824486400",
+      "soort": "mijlpaal",
+      "datum": "2026-12-22"
     }
   ],
   "storing_teller": 0,
