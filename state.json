@@ -1,13 +1,13 @@
 {
   "players": {
     "maaryor": {
-      "lifetime": 13,
+      "lifetime": 14,
       "week_start": "2026-12-21",
       "week_base": 12,
-      "season": 5,
+      "season": 6,
       "naam": "Maaryor",
       "week_base_kills": 298,
-      "kills": 308
+      "kills": 314
     },
     "justanoek": {
       "lifetime": 660,
@@ -19,13 +19,13 @@
       "kills": 9298
     },
     "mellvdm": {
-      "lifetime": 15,
+      "lifetime": 16,
       "week_start": "2026-12-21",
       "week_base": 14,
-      "season": 10,
+      "season": 11,
       "naam": "Mellvdm",
       "week_base_kills": 274,
-      "kills": 323
+      "kills": 328
     },
     "lien_vv": {
       "lifetime": 578,
