@@ -2,72 +2,72 @@
   "players": {
     "maaryor": {
       "lifetime": 15,
-      "week_start": "2026-12-21",
-      "week_base": 12,
+      "week_start": "2026-12-28",
+      "week_base": 15,
       "season": 7,
       "naam": "Maaryor",
-      "week_base_kills": 298,
+      "week_base_kills": 363,
       "kills": 363
     },
     "justanoek": {
       "lifetime": 663,
-      "week_start": "2026-12-21",
-      "week_base": 656,
+      "week_start": "2026-12-28",
+      "week_base": 663,
       "season": 24,
       "naam": "Justanoek",
-      "week_base_kills": 9255,
+      "week_base_kills": 9368,
       "kills": 9368
     },
     "mellvdm": {
       "lifetime": 17,
-      "week_start": "2026-12-21",
-      "week_base": 14,
+      "week_start": "2026-12-28",
+      "week_base": 17,
       "season": 12,
       "naam": "Mellvdm",
-      "week_base_kills": 274,
+      "week_base_kills": 388,
       "kills": 388
     },
     "lien_vv": {
       "lifetime": 581,
-      "week_start": "2026-12-21",
-      "week_base": 577,
+      "week_start": "2026-12-28",
+      "week_base": 581,
       "season": 17,
       "naam": "Lien_vV",
-      "week_base_kills": 7854,
+      "week_base_kills": 7891,
       "kills": 7891
     },
     "frezzy074": {
       "lifetime": 40,
-      "week_start": "2026-12-21",
-      "week_base": 39,
+      "week_start": "2026-12-28",
+      "week_base": 40,
       "season": 9,
       "naam": "Frezzy074",
-      "week_base_kills": 926,
+      "week_base_kills": 932,
       "kills": 932
     },
     "vegakippetje": {
       "lifetime": 321,
-      "week_start": "2026-12-21",
-      "week_base": 318,
+      "week_start": "2026-12-28",
+      "week_base": 321,
       "season": 10,
       "naam": "Vegakippetje",
-      "week_base_kills": 19462,
+      "week_base_kills": 19525,
       "kills": 19525
     },
     "tygohub": {
       "lifetime": 264,
       "season": 2,
       "kills": 9656,
-      "week_start": "2026-12-21",
+      "week_start": "2026-12-28",
       "week_base": 264,
-      "week_base_kills": 9649,
+      "week_base_kills": 9656,
       "naam": "Tygohub"
     },
     "etiennemoreno": {
       "lifetime": 35,
       "season": 10,
       "kills": 688,
-      "week_start": "2026-12-21",
+      "week_start": "2026-12-28",
       "week_base": 35,
       "week_base_kills": 688,
       "naam": "EtienneMoreno"
@@ -89,6 +89,11 @@
       "id": "1585757098820505682",
       "soort": "mijlpaal",
       "datum": "2026-12-24"
+    },
+    {
+      "id": "1586975613137195012",
+      "soort": "week",
+      "datum": "2026-12-28"
     }
   ],
   "storing_teller": 0,
@@ -97,7 +102,7 @@
   "records": {
     "speler_vd_week": {
       "Maaryor": 1,
-      "Justanoek": 1
+      "Justanoek": 2
     },
     "week_wins": {
       "naam": "Justanoek",
@@ -110,7 +115,7 @@
       "week": "14 dec 2026"
     }
   },
-  "weekbericht_voor": "2026-12-21",
+  "weekbericht_voor": "2026-12-28",
   "weekrol_houder": [
     "1421080903547093043"
   ]
