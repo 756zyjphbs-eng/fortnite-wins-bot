@@ -1,13 +1,13 @@
 {
   "players": {
     "maaryor": {
-      "lifetime": 15,
+      "lifetime": 16,
       "week_start": "2026-12-28",
       "week_base": 15,
-      "season": 7,
+      "season": 8,
       "naam": "Maaryor",
       "week_base_kills": 363,
-      "kills": 363
+      "kills": 366
     },
     "justanoek": {
       "lifetime": 664,
@@ -34,7 +34,7 @@
       "season": 18,
       "naam": "Lien_vV",
       "week_base_kills": 7891,
-      "kills": 7902
+      "kills": 7904
     },
     "frezzy074": {
       "lifetime": 40,
