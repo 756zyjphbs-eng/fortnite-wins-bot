@@ -25,7 +25,7 @@
       "season": 14,
       "naam": "Mellvdm",
       "week_base_kills": 388,
-      "kills": 467
+      "kills": 472
     },
     "lien_vv": {
       "lifetime": 582,
@@ -34,7 +34,7 @@
       "season": 18,
       "naam": "Lien_vV",
       "week_base_kills": 7891,
-      "kills": 7926
+      "kills": 7933
     },
     "frezzy074": {
       "lifetime": 40,
@@ -86,7 +86,7 @@
       "datum": "2026-12-29"
     }
   ],
-  "storing_teller": 1,
+  "storing_teller": 0,
   "storing_gemeld": false,
   "eerste_week": "2026-12-07",
   "records": {
